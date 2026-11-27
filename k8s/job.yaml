@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: harness-
+  namespace: harness
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: harness}
+    spec:
+      serviceAccountName: harness
+      restartPolicy: Never
+      containers:
+        - name: harness
+          image: harness:dev
+          imagePullPolicy: IfNotPresent
+          args: ["write fizzbuzz in python, run it, and show the output"]
+          env:
+            - {name: SANDBOX, value: k8s}
+            - name: K8S_NAMESPACE
+              valueFrom:
+                fieldRef: {fieldPath: metadata.namespace}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: postgres, key: DATABASE_URL}
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef: {name: anthropic, key: ANTHROPIC_API_KEY}
